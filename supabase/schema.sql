@@ -155,3 +155,4 @@ alter table posts add column if not exists share_error text;
 alter table posts add column if not exists share_attempts int not null default 0;
 alter table posts add column if not exists fb_caption text;
 insert into settings (key, value) values ('share_enabled', 'true'::jsonb) on conflict (key) do nothing;
+alter table posts add column if not exists fb_ok boolean; -- AI tandakan artikel sesuai untuk Facebook (gaya clickbait)

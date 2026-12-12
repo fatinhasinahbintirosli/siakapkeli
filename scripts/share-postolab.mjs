@@ -122,18 +122,21 @@ async function main() {
   if (setting && setting.value === false) { console.log('Auto-share dimatikan di admin.'); return; }
 
   const since = new Date(Date.now() - MAX_AGE_HOURS * 3600 * 1000).toISOString();
-  // Utamakan artikel yang ada gambar; kalau tiada, guna artikel tanpa gambar (kad tetap dijana dengan latar gelap)
+  // Hanya artikel yang AI tandakan sesuai untuk Facebook (fb_ok = true). Utamakan yang ada gambar.
   const pickPost = async (needImage) => {
     let q = db.from('posts').select('id, title, slug, excerpt, image_url, share_attempts')
-      .eq('status', 'published').is('shared_at', null)
+      .eq('status', 'published').is('shared_at', null).eq('fb_ok', true)
       .lt('share_attempts', 3).gte('published_at', since);
     if (needImage) q = q.not('image_url', 'is', null);
     const { data, error } = await q.order('published_at', { ascending: false }).limit(1);
-    if (error) throw new Error(error.message);
+    if (error) {
+      if (/fb_ok/.test(error.message)) throw new Error('Lajur fb_ok belum wujud. Jalankan di Supabase SQL Editor: alter table posts add column if not exists fb_ok boolean;');
+      throw new Error(error.message);
+    }
     return data?.[0];
   };
   const post = (await pickPost(true)) || (await pickPost(false));
-  if (!post) { console.log('Tiada artikel baru untuk dikongsi.'); return; }
+  if (!post) { console.log('Tiada artikel baru yang sesuai untuk Facebook.'); return; }
 
   const articleUrl = `${SITE_URL}/${post.slug}`;
   const cardUrl = `${SITE_URL}/kad/${post.slug}`;

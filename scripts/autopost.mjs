@@ -146,7 +146,26 @@ ${extra ? `- Arahan tambahan pemilik blog: ${extra}\n` : ''}
 Pilih SATU kategori paling sesuai daripada senarai ini: ${categories.join(', ')}.
 
 Balas dalam JSON sahaja dengan kunci:
-{"title": string, "excerpt": string (1-2 ayat, maks 200 aksara), "meta_description": string (maks 155 aksara, ada kata kunci utama), "content_html": string, "category": string, "tags": string[] (3-6 tag pendek huruf kecil)}
+{"title": string, "excerpt": string (1-2 ayat, maks 200 aksara), "meta_description": string (maks 155 aksara, ada kata kunci utama), "content_html": string, "category": string, "tags": string[] (3-6 tag pendek huruf kecil), "fb_hook": string, "fb_ok": boolean}
+
+PERATURAN "fb_hook" (teks pada gambar kad Facebook, maks 120 aksara):
+- Tujuan: buat orang yang scroll Facebook BERHENTI dan RASA GERAM nak tahu jawapan. Jangan beri jawapan dalam hook.
+- Struktur terbaik: [situasi/emosi yang membina tekanan] + [pendedahan yang disembunyikan]. Contoh gaya yang dikehendaki:
+  * Tak tahan dituduh tiada kelayakan agama, PU Riz akhirnya bongkar sesuatu tentang dirinya
+  * Patutlah jarang kongsi foto dengan suami, 10 tahun kahwin akhirnya Linda Onn dedah rahsia ini
+  * Beberapa kali tersasul panggil 'sayang', akhirnya Puteri Sarah umum berita ini
+  * Bekas isteri kahwin baru, ramai terkejut ini kata-kata Jovian pada bekas isterinya
+  * Baru saja dikejarkan ke hospital, suami sahkan ini telah berlaku dengan Nora Ariffin
+- Ayat pembuka guna perkataan beremosi yang SESUAI dengan cerita: tak tahan, lama berdiam, selepas didesak, patutlah, baru saja, ramai terkejut, netizen persoal.
+- Penutup sembunyikan jawapan: akhirnya bongkar sesuatu, akhirnya buka mulut, akhirnya dedah rahsia ini, rupanya ini puncanya, ini yang berlaku, ramai tak sangka.
+- Petikan "..." di depan adalah PILIHAN. Guna hanya jika petikan itu MENGUJA tanpa memberi jawapan (cth: "Itu dibuat atas permintaan suami.."). Kalau petikan terbaik terus beri jawapan (cth: "Saya ada tauliah sejak 2020"), JANGAN guna petikan. Petikan MESTI kata-kata sebenar daripada sumber (boleh dipendekkan dengan ..).
+- Jangan reka fakta, jangan besar-besarkan, dan jangan bayangkan perkara yang tiada dalam berita (cth: jangan bayangkan kematian, jenayah, cerai atau skandal kalau sumber tak sebut). Emosi pembuka mesti munasabah dengan apa yang berlaku dalam berita.
+- Ejaan betul, bahasa santai. Tiada hashtag, tiada emoji, tiada link.
+
+PERATURAN "fb_ok" (adakah berita ini sesuai dikongsi ke Facebook dengan hook gaya clickbait):
+- true HANYA jika cerita ada unsur yang buat orang ingin tahu: kisah artis/selebriti/tokoh, drama keluarga atau rumah tangga, pendedahan, penjelasan selepas dikecam, kisah viral netizen, kejutan, kisah manusia yang menyentuh emosi.
+- false untuk berita yang tiada unsur ingin tahu atau jawapannya sudah jelas dalam tajuk: pengumuman kerajaan/dasar, statistik, ekonomi dan harga, keputusan sukan, cuaca dan banjir, promosi/diskaun, berita luar negara biasa.
+- false juga jika hook clickbait akan jadi tidak sensitif: kematian atau kecederaan orang biasa, mangsa kanak-kanak, jenayah seksual, bunuh diri, nahas dengan korban.
 
 BAHAN SUMBER (${sourceName}):
 Tajuk asal: ${title}
@@ -388,6 +407,8 @@ async function processItem(item, source, categories, extra) {
     excerpt: ai.excerpt?.slice(0, 300) || null,
     meta_description: ai.meta_description?.slice(0, 160) || null,
     content: `${bodyHtml}\n${credit}`,
+    fb_hook: String(ai.fb_hook || '').replace(/\s+/g, ' ').trim().slice(0, 140) || null,
+    fb_ok: ai.fb_ok === true || ai.fb_ok === 'true',
     image_url: image?.url || null,
     image_thumb: image?.thumb || null,
     image_credit: image ? source.name : null,
@@ -400,8 +421,8 @@ async function processItem(item, source, categories, extra) {
     published_at: new Date().toISOString(),
   };
   let { data: post, error } = await db.from('posts').insert(row).select('id, slug').single();
-  // Database lama tanpa lajur baru (source_title / fb_hook): buang lajur itu dan cuba lagi
-  for (const col of ['source_title', 'fb_hook']) {
+  // Database lama tanpa lajur baru (source_title / fb_hook / fb_ok): buang lajur itu dan cuba lagi
+  for (const col of ['source_title', 'fb_hook', 'fb_ok']) {
     if (error && error.message.includes(col)) {
       delete row[col];
       ({ data: post, error } = await db.from('posts').insert(row).select('id, slug').single());
