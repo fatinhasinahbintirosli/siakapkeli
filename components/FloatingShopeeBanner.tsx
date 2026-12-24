@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 const SHOPEE_URL = "https://s.shopee.com.my/4fxZzv2sl2";
-const BANNER_IMAGE_URL = "/shopee-banner.jpg"; // Tukar ke URL ImgBB jika tidak simpan di folder public/
+const BANNER_IMAGE_URL = "https://i.ibb.co/nqwj37HY/Screenshot-2026-12-24-115544.jpg"; // Tukar ke URL ImgBB jika tidak simpan di folder public/
 const STORAGE_KEY = "shopee_floating_banner_dismissed";
 
 export default function FloatingShopeeBanner() {
