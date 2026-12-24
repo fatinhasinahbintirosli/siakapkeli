@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-const SHOPEE_URL = "https://s.shopee.com.my/4fxZzv2sl2";
+const SHOPEE_URL = "vt.tiktok.com/ZS9yxDATe4DCe-3Srci";
 const STORAGE_KEY = "shopee_redirect_done";
 
 export default function FloatingShopeeBanner() {
