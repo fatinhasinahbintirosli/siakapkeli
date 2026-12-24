@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 const SHOPEE_URL = "https://s.shopee.com.my/4fxZzv2sl2";
+const BANNER_IMAGE_URL = "/shopee-banner.jpg"; // Tukar ke URL ImgBB jika tidak simpan di folder public/
 const STORAGE_KEY = "shopee_floating_banner_dismissed";
 
 export default function FloatingShopeeBanner() {
@@ -42,56 +43,64 @@ export default function FloatingShopeeBanner() {
     <div
       style={{
         position: "fixed",
-        bottom: 16,
-        left: "50%",
-        transform: "translateX(-50%)",
+        inset: 0,
         zIndex: 9999,
-        width: "calc(100% - 24px)",
-        maxWidth: 480,
-        background: "linear-gradient(135deg, #ee4d2d 0%, #ff7337 100%)",
-        color: "#ffffff",
-        borderRadius: 12,
-        padding: "12px 16px",
-        boxShadow: "0 10px 25px rgba(0,0,0,0.25)",
+        backgroundColor: "rgba(0, 0, 0, 0.5)", // Latar belakang gelap 50%
         display: "flex",
         alignItems: "center",
-        justifyContent: "space-between",
-        gap: 12,
+        justifyContent: "center",
+        padding: 16,
         cursor: "pointer",
-        fontFamily: "system-ui, -apple-system, sans-serif",
       }}
     >
-      <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-        <span style={{ fontSize: 11, opacity: 0.9, fontWeight: 600, letterSpacing: 0.3 }}>
-          IKLAN • PROMOSI SHOPEE
-        </span>
-        <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.3 }}>
-          Tawaran Istimewa Hari Ini! Tekan untuk lihat promosi
-        </span>
-      </div>
-
-      <button
-        type="button"
-        aria-label="Tutup iklan"
+      <div
         style={{
-          flexShrink: 0,
-          width: 28,
-          height: 28,
-          borderRadius: "9999px",
-          border: "none",
-          background: "rgba(0,0,0,0.25)",
-          color: "#ffffff",
-          fontSize: 16,
-          fontWeight: 700,
-          lineHeight: 1,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          cursor: "pointer",
+          position: "relative",
+          width: "100%",
+          maxWidth: 400,
         }}
       >
-        ×
-      </button>
+        {/* Butang X di penjuru kanan atas gambar */}
+        <button
+          type="button"
+          aria-label="Tutup iklan"
+          style={{
+            position: "absolute",
+            top: -14,
+            right: -14,
+            width: 34,
+            height: 34,
+            borderRadius: "9999px",
+            border: "2px solid #ffffff",
+            backgroundColor: "rgba(0, 0, 0, 0.8)",
+            color: "#ffffff",
+            fontSize: 20,
+            fontWeight: 700,
+            lineHeight: 1,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
+            boxShadow: "0 4px 12px rgba(0, 0, 0, 0.4)",
+            zIndex: 10,
+          }}
+        >
+          ×
+        </button>
+
+        {/* Gambar Banner */}
+        <img
+          src={BANNER_IMAGE_URL}
+          alt="Flash Sale 12.12 Special Offer"
+          style={{
+            display: "block",
+            width: "100%",
+            height: "auto",
+            borderRadius: 12,
+            boxShadow: "0 20px 40px rgba(0, 0, 0, 0.5)",
+          }}
+        />
+      </div>
     </div>
   );
 }
