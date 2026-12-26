@@ -1,5 +1,5 @@
 import { publicDb } from '@/lib/db';
-import { SITE_DESC, SITE_NAME, SITE_URL } from '@/lib/site';
+import { SITE_DESC, SITE_NAME, SITE_URL, proxyImg } from '@/lib/site';
 
 export const revalidate = 600;
 
@@ -15,7 +15,7 @@ export async function GET() {
       <guid isPermaLink="true">${SITE_URL}/${p.slug}</guid>
       <pubDate>${new Date(p.published_at).toUTCString()}</pubDate>
       <description>${x(p.excerpt || '')}</description>
-      ${p.image_url ? `<enclosure url="${x(p.image_url)}" type="image/jpeg" length="0"/>` : ''}
+      ${p.image_url ? `<enclosure url="${x(proxyImg(p.image_url))}" type="image/jpeg" length="0"/>` : ''}
     </item>`).join('');
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>

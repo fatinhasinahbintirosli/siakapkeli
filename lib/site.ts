@@ -30,3 +30,15 @@ export function readingTime(html: string) {
   const words = html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
 }
+
+// Gambar yang disimpan di Supabase Storage dihantar melalui /img (cache CDN Vercel),
+// supaya setiap gambar hanya diambil dari Supabase sekali. Gambar imgbb tidak diubah.
+const SB_IMG = /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/(images\/[^?#]+)/;
+export function proxyImg<T extends string | null | undefined>(url: T): T {
+  if (!url) return url;
+  const m = url.match(SB_IMG);
+  return (m ? `${SITE_URL}/img/${m[1]}` : url) as T;
+}
+export function proxyHtmlImgs(html: string) {
+  return (html || '').replace(/https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/(images\/[^"'?#\s)]+)/g, `${SITE_URL}/img/$1`);
+}

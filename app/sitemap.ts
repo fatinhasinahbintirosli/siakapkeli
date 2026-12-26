@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { publicDb } from '@/lib/db';
-import { SITE_URL } from '@/lib/site';
+import { SITE_URL, proxyImg } from '@/lib/site';
 
 export const revalidate = 900;
 
@@ -16,7 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(cats || []).map((c) => ({ url: `${SITE_URL}/kategori/${c.slug}`, changeFrequency: 'hourly' as const, priority: 0.7 })),
     ...(posts || []).map((p) => ({
       url: `${SITE_URL}/${p.slug}`, lastModified: p.updated_at, changeFrequency: 'weekly' as const, priority: 0.8,
-      images: p.image_url ? [p.image_url] : undefined,
+      images: p.image_url ? [proxyImg(p.image_url)] : undefined,
     })),
   ];
 }

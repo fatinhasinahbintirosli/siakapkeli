@@ -1,6 +1,6 @@
 import { cache } from 'react';
 import { createClient } from '@supabase/supabase-js';
-import { PER_PAGE } from './site';
+import { PER_PAGE, proxyImg, proxyHtmlImgs } from './site';
 
 // Klien awam (anon) — hanya nampak artikel terbit. Selamat untuk ISR/cache.
 export const publicDb = () =>
@@ -19,19 +19,27 @@ export type Post = {
 
 const CARD = 'id, title, slug, excerpt, image_thumb, image_url, published_at, categories(id, name, slug)';
 
+// Tukar alamat gambar Supabase kepada /img (cache Vercel)
+const px = <T extends { image_url?: string | null; image_thumb?: string | null; content?: string }>(p: T): T => ({
+  ...p,
+  image_url: proxyImg(p.image_url),
+  image_thumb: proxyImg(p.image_thumb),
+  ...(typeof p.content === 'string' ? { content: proxyHtmlImgs(p.content) } : {}),
+});
+
 export async function getLatest(page = 1, categoryId?: string) {
   const from = (page - 1) * PER_PAGE;
   let q = publicDb().from('posts').select(CARD, { count: 'exact' })
     .eq('status', 'published').order('published_at', { ascending: false }).range(from, from + PER_PAGE - 1);
   if (categoryId) q = q.eq('category_id', categoryId);
   const { data, count } = await q;
-  return { posts: (data || []) as unknown as Post[], total: count || 0 };
+  return { posts: ((data || []) as unknown as Post[]).map(px), total: count || 0 };
 }
 
 export const getPost = cache(async function getPost(slug: string) {
   const { data } = await publicDb().from('posts').select('*, categories(id, name, slug)')
     .eq('slug', slug).eq('status', 'published').maybeSingle();
-  return data as Post | null;
+  return data ? px(data as Post) : null;
 });
 
 export async function getRelated(post: Post, limit = 4) {
@@ -39,7 +47,7 @@ export async function getRelated(post: Post, limit = 4) {
     .order('published_at', { ascending: false }).limit(limit);
   if (post.category_id) q = q.eq('category_id', post.category_id);
   const { data } = await q;
-  return (data || []) as unknown as Post[];
+  return ((data || []) as unknown as Post[]).map(px);
 }
 
 export const getCategories = cache(async function getCategories() {
@@ -57,5 +65,5 @@ export async function searchPosts(q: string) {
   if (!term) return [];
   const { data } = await publicDb().from('posts').select(CARD).eq('status', 'published')
     .or(`title.ilike.%${term}%,excerpt.ilike.%${term}%`).order('published_at', { ascending: false }).limit(30);
-  return (data || []) as unknown as Post[];
+  return ((data || []) as unknown as Post[]).map(px);
 }

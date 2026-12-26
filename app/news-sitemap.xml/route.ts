@@ -1,5 +1,5 @@
 import { publicDb } from '@/lib/db';
-import { SITE_NAME, SITE_URL } from '@/lib/site';
+import { SITE_NAME, SITE_URL, proxyImg } from '@/lib/site';
 
 // Sitemap Google News: hanya artikel 48 jam terakhir (syarat Google News), maksimum 1000.
 // Dikemas kini setiap 5 minit supaya artikel baru cepat ditemui Google.
@@ -25,7 +25,7 @@ export async function GET() {
       <news:title>${x(p.title)}</news:title>${p.tags?.length ? `
       <news:keywords>${x(p.tags.slice(0, 6).join(', '))}</news:keywords>` : ''}
     </news:news>${p.image_url ? `
-    <image:image><image:loc>${x(p.image_url)}</image:loc></image:image>` : ''}
+    <image:image><image:loc>${x(proxyImg(p.image_url))}</image:loc></image:image>` : ''}
   </url>`).join('');
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
